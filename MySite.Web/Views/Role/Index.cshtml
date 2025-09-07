@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "List of Roles";
+}
+
+<h1>List of Roles</h1>
+<ul id="roleList"></ul>
+
+@section Scripts {
+    <script>
+       fetch('/api/Role/allRoles')
+            .then(response => response.json())
+            .then(roles => {
+                const roleList = document.getElementById('roleList');
+                roles.forEach(role => {
+                    const li = document.createElement('li');
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Delete';
+                    deleteButton.onclick = () => deleteRole(role);
+                    
+                    li.textContent = role + ' ';
+                    li.appendChild(deleteButton);
+                    roleList.appendChild(li);
+                });
+            })
+            .catch(error => console.error('Error:', error));
+
+        function deleteRole(roleId) {
+            fetch(`/api/Role/removeRole/${roleId}`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Role deleted successfully');
+                    window.location.reload();
+                } else {
+                    alert('Failed to delete role');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+}

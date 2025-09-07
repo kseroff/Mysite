@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "Edit User Roles";
+}
+
+<h1>Edit User Roles</h1>
+<div id="userRoles">
+    <!-- All roles checkboxes will be dynamically added here -->
+</div>
+<button onclick="saveUserRoles()">Save</button>
+
+@section Scripts {
+    <script>
+        const userId = '@ViewData["UserId"]';
+
+        fetch(`/api/Role/userRoles/${userId}`)
+            .then(response => response.json())
+            .then(userRoles => {
+                fetch('/api/Role/allRoles')
+                    .then(response => response.json())
+                    .then(allRoles => {
+                        const userRolesDiv = document.getElementById('userRoles');
+                        allRoles.forEach(role => {
+                            const checkbox = document.createElement('input');
+                            checkbox.type = 'checkbox';
+                            checkbox.id = role;
+                            checkbox.name = 'roles';
+                            checkbox.value = role;
+                            checkbox.checked = userRoles.includes(role); // Проверяем, есть ли роль у пользователя
+
+                            const label = document.createElement('label');
+                            label.htmlFor = role;
+                            label.textContent = role;
+
+                            userRolesDiv.appendChild(checkbox);
+                            userRolesDiv.appendChild(label);
+                            userRolesDiv.appendChild(document.createElement('br'));
+                        });
+                    })
+                    .catch(error => console.error('Error:', error));
+            })
+            .catch(error => console.error('Error:', error));
+
+        function saveUserRoles() {
+            const rolesToAdd = [];
+            const rolesToRemove = [];
+
+            document.querySelectorAll('input[name="roles"]').forEach(checkbox => {
+                if (checkbox.checked) {
+                    rolesToAdd.push(checkbox.value);
+                } else {
+                    rolesToRemove.push(checkbox.value);
+                }
+            });
+
+            const editUserRolesModel = {
+                userId: userId,
+                roleIdsToAdd: rolesToAdd,
+                roleIdsToRemove: rolesToRemove
+            };
+
+            fetch('/api/Role/editUserRoles', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(editUserRolesModel)
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('User roles updated successfully');
+                } else {
+                    alert('Failed to update user roles');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+}

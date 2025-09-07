@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Create New Role";
+}
+
+<h1>Create New Role</h1>
+<form id="createForm">
+    <div>
+        <label for="roleName">Role Name:</label>
+        <input type="text" id="roleName" name="roleName" required>
+    </div>
+    <button type="submit">Create</button>
+</form>
+
+@section Scripts {
+    <script>
+        const createForm = document.getElementById('createForm');
+
+        createForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const formData = new FormData(createForm);
+            const roleName = formData.get('roleName');
+
+            fetch(`/api/Role/addRole/${roleName}`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Role created successfully');
+                    window.location.reload();
+                } else {
+                    alert('Failed to create role');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    </script>
+}

@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Users List";
+}
+
+<h1>Users List</h1>
+<table border="1">
+    <tr>
+        <th>Username</th>
+        <th>Actions</th>
+    </tr>
+    <tbody id="usersTable">
+        <!-- Users will be dynamically added here -->
+    </tbody>
+</table>
+
+<div>
+    <a href="/api/Role/CreateRole">Create New Role</a>
+    <a href="/api/Role">List Roles</a>
+</div>
+
+@section Scripts {
+    <script>
+        fetch('https://localhost:7000/api/admin/AllUsersInfo')
+            .then(response => response.json())
+            .then(users => {
+                const usersTable = document.getElementById('usersTable');
+                users.forEach(user => {
+                const row = document.createElement('tr');
+                const usernameCell = document.createElement('td');
+                const Action = document.createElement('td');
+                const deleteButton = document.createElement('button');
+                const manageRolesButton = document.createElement('button');
+                
+                usernameCell.textContent = user.userName;
+                deleteButton.textContent = 'Delete';
+                manageRolesButton.textContent = 'Manage Roles';
+
+                deleteButton.onclick = () => deleteUser(user.userName);
+                manageRolesButton.onclick = () => manageUserRoles(user.id);
+
+                Action.appendChild(deleteButton);
+                Action.appendChild(manageRolesButton);
+
+                row.appendChild(usernameCell);
+                row.appendChild(Action);
+
+                usersTable.appendChild(row);
+                });
+            })
+            .catch(error => console.error('Error:', error));
+
+        function deleteUser(userName) {
+            fetch(`https://localhost:7000/api/admin/deleteUser?userName=${userName}`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    alert('Failed to delete user');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        function manageUserRoles(userId) {
+            window.location.href = `/api/Role/EditRole?userId=${userId}`;
+        }
+    </script>
+}
